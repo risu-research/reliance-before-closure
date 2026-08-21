@@ -1,0 +1,36 @@
+{
+  "actionBound": {
+    "adverseConsumption": {
+      "kind": "FINITE",
+      "value": "500000"
+    },
+    "boundaryIdentity": "reliance-before-closure:boundary:spend-f10",
+    "claimIdentity": "reliance-before-closure:example:spend:f03",
+    "qualification": "PROVEN",
+    "scope": "POST_ACTION_ADMISSIBLE_FUTURES",
+    "semanticProfile": "THRESHOLD_SLACK_V0",
+    "trustProfileIdentity": "reliance-before-closure:trust:spend-f10",
+    "unit": "USD_CENT"
+  },
+  "certificate": {
+    "boundaryIdentity": "reliance-before-closure:boundary:spend-f10",
+    "boundaryStatus": "PROVEN",
+    "claimIdentity": "reliance-before-closure:example:spend:f03",
+    "semanticProfile": "THRESHOLD_SLACK_V0",
+    "snapshotVerdict": "VIOLATED",
+    "stability": "STABLE",
+    "stabilityMargin": "500000",
+    "trustProfileIdentity": "reliance-before-closure:trust:spend-f10",
+    "unit": "USD_CENT"
+  },
+  "expected": {
+    "applicability": "REQUALIFY"
+  },
+  "relyingContext": {
+    "boundaryIdentity": "reliance-before-closure:boundary:spend-f10",
+    "claimIdentity": "reliance-before-closure:example:spend:f03",
+    "semanticProfile": "THRESHOLD_SLACK_V0",
+    "trustProfileIdentity": "reliance-before-closure:trust:spend-f10",
+    "unit": "USD_CENT"
+  }
+}

@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite the technical note. If you use Reliance Inspector, cite its software record separately."
+title: "Reliance Before Closure"
+type: software
+authors:
+  - family-names: "Lee"
+    given-names: "Moon"
+    affiliation: "RISU Institute"
+version: "0.1.0"
+date-released: "2026-08-21"
+repository-code: "https://github.com/risu-research/reliance-before-closure"
+abstract: >-
+  An executable interoperability profile and reproducibility package for evidence-qualified,
+  claim-specific machine reliance before broader workflow closure. The release includes a
+  provider-blind threshold-slack consumer, evidence/trust boundary accounting, a typed action-bound
+  producer, Kubernetes commissioning evidence, and an offline evidence verifier.
+keywords:
+  - runtime verification
+  - interoperability
+  - evidence
+  - relying party
+  - Kubernetes
+  - reproducibility
+  - machine decisions
+license: "Apache-2.0"
+preferred-citation:
+  type: generic
+  title: "Reliance Before Closure: Evidence-Qualified Stability for Machine Decisions Under Unresolved Effects"
+  authors:
+    - family-names: "Lee"
+      given-names: "Moon"
+      affiliation: "RISU Institute"
+  year: 2026
+  doi: "10.5281/zenodo.22038494"

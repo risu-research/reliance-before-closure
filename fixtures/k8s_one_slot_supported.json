@@ -1,0 +1,36 @@
+{
+  "actionBound": {
+    "adverseConsumption": {
+      "kind": "FINITE",
+      "value": "1"
+    },
+    "boundaryIdentity": "reliance-before-closure:boundary:k8s-combined-v0",
+    "claimIdentity": "reliance-before-closure:example:k8s:pod-quota",
+    "qualification": "PROVEN",
+    "scope": "POST_ACTION_ADMISSIBLE_FUTURES",
+    "semanticProfile": "THRESHOLD_SLACK_V0",
+    "trustProfileIdentity": "reliance-before-closure:trust:k8s-combined-v0",
+    "unit": "POD_SLOT"
+  },
+  "certificate": {
+    "boundaryIdentity": "reliance-before-closure:boundary:k8s-combined-v0",
+    "boundaryStatus": "PROVEN",
+    "claimIdentity": "reliance-before-closure:example:k8s:pod-quota",
+    "semanticProfile": "THRESHOLD_SLACK_V0",
+    "snapshotVerdict": "SATISFIED",
+    "stability": "STABLE",
+    "stabilityMargin": "1",
+    "trustProfileIdentity": "reliance-before-closure:trust:k8s-combined-v0",
+    "unit": "POD_SLOT"
+  },
+  "expected": {
+    "applicability": "SUPPORTED"
+  },
+  "relyingContext": {
+    "boundaryIdentity": "reliance-before-closure:boundary:k8s-combined-v0",
+    "claimIdentity": "reliance-before-closure:example:k8s:pod-quota",
+    "semanticProfile": "THRESHOLD_SLACK_V0",
+    "trustProfileIdentity": "reliance-before-closure:trust:k8s-combined-v0",
+    "unit": "POD_SLOT"
+  }
+}

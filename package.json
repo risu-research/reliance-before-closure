@@ -1,0 +1,11 @@
+{
+  "name": "reliance-before-closure",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/rely.test.mjs",
+    "build": "tsc -p tsconfig.json",
+    "oracle": "python3 oracle/exhaustive.py"
+  }
+}
