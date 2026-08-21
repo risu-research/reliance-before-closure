@@ -1,0 +1,35 @@
+name: Verify
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python semantic checks
+        run: |
+          python3 test/rely_test.py
+          python3 oracle/fixture_conformance.py
+          python3 oracle/exhaustive.py
+
+      - name: Recorded evidence verification
+        run: |
+          python3 evidence/verify_recorded_evidence.py evidence/commissioning-evidence-20260820.zip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Independent JavaScript check
+        run: node --test test/rely.test.mjs
