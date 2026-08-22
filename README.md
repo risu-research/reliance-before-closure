@@ -32,6 +32,8 @@ DOI: https://doi.org/10.5281/zenodo.22037607
 
 The Inspector's exact archived ZIP is mirrored under [`inspector/releases/`](inspector/releases/) for repository completeness. Its Zenodo record remains the citable frozen software record.
 
+A Windows portable convenience distribution may be built from that exact archive using [`distribution/windows/`](distribution/windows/) and the manual GitHub Actions build workflow. The portable binary is a distribution wrapper, not a new semantic release or replacement for the Zenodo record.
+
 ## Headline commissioning result
 
 In one explicitly trust-scoped local Kubernetes commissioning run:
@@ -111,6 +113,7 @@ commissioning/                  live Kubernetes commissioning harness
 evidence/                       immutable recorded run + offline verifier
 docs/                           reproducibility, archival records, claim discipline, prior-art boundary
 inspector/releases/             exact archived Reliance Inspector v0.4.0 ZIP
+distribution/windows/           Windows portable distribution wrapper (non-semantic)
 technical-note/                 canonical technical-note pointer
 ```
 

@@ -1,0 +1,144 @@
+name: Build Reliance Inspector Windows Portable
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-x64:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Verify frozen Inspector archive
+        shell: pwsh
+        run: |
+          $archive = 'inspector/releases/reliance-inspector-v0.4.0.zip'
+          $expected = '1fdcb8edb34b13cc263eca3b633de243a7c0a1bd4306ceba5259c30ce9aa567d'
+          $actual = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLower()
+          if ($actual -ne $expected) { throw "Frozen archive SHA-256 mismatch: $actual" }
+          Write-Host "Frozen archive verified: $actual"
+
+      - name: Expand frozen Inspector
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build/frozen | Out-Null
+          Expand-Archive inspector/releases/reliance-inspector-v0.4.0.zip -DestinationPath build/frozen
+          $root = Get-ChildItem build/frozen -Directory | Select-Object -First 1
+          if (-not $root) { throw 'Expanded Inspector root not found' }
+          "INSPECTOR_ROOT=$($root.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Verify frozen embedded assets
+        shell: pwsh
+        run: |
+          $expected = @{
+            'frozen/rely.py' = '81eaee3b12f3b2963c26d5844e494f8a39efc7ca38e3889cfe9bbb51b307c9f2'
+            'frozen/verify_evidence.py' = '2e18bfb26295abcf0ed29fe7dcb77afeb442af1eeec10492fa11892076eabcd6'
+            'records.py' = '80a93e113832ea9561f53b1077f95c5c18dc54480403f4e10bf95e9392ac9a4d'
+            'public/app.js' = '5ced25a47111d39f49a09ac1202660468cbeb856425bfc278728fdab8d8b08b6'
+            'public/cases.json' = '29ba243580ac7f96cf34b05031963d10417cd610142d55ddc594ba581e2bb252'
+            'public/index.html' = '6bd9dcf6bef59c406c71ac4231370b89f582e6caa25956140ea20949144c5eed'
+            'public/styles.css' = 'f06cd69a148fb34298d011280e1bdab52e2d469f88ad71984a77185de8089872'
+          }
+          foreach ($rel in $expected.Keys) {
+            $path = Join-Path $env:INSPECTOR_ROOT $rel
+            $actual = (Get-FileHash $path -Algorithm SHA256).Hash.ToLower()
+            if ($actual -ne $expected[$rel]) { throw "Frozen asset mismatch: $rel $actual" }
+          }
+          Write-Host 'Frozen embedded assets verified.'
+
+      - name: Verify wrapper against frozen Python behavior
+        shell: pwsh
+        run: |
+          Copy-Item distribution/windows/portable_app.py (Join-Path $env:INSPECTOR_ROOT 'portable_app.py')
+          Push-Location $env:INSPECTOR_ROOT
+          try {
+            python portable_app.py --self-test
+            if ($LASTEXITCODE -ne 0) { throw "Wrapper self-test failed: $LASTEXITCODE" }
+            $parity = @'
+import contextlib, io, subprocess, sys
+from pathlib import Path
+import portable_app
+
+evidence = Path("evidence/final-e2e.zip")
+reference = subprocess.run(
+    [sys.executable, "frozen/verify_evidence.py", str(evidence)],
+    check=True,
+    capture_output=True,
+    text=True,
+).stdout
+captured = io.StringIO()
+with contextlib.redirect_stdout(captured):
+    portable_app.verifier.main(evidence)
+in_process = captured.getvalue()
+if in_process != reference:
+    raise SystemExit("in-process frozen verifier output differs from archived subprocess verifier")
+print("Frozen verifier invocation parity: PASS")
+'@
+            $parity | python -
+            if ($LASTEXITCODE -ne 0) { throw "Verifier parity check failed: $LASTEXITCODE" }
+          }
+          finally {
+            Pop-Location
+          }
+
+      - name: Install pinned packager
+        run: python -m pip install --disable-pip-version-check pyinstaller==6.22.0
+
+      - name: Build portable executable
+        shell: pwsh
+        run: |
+          python -m PyInstaller `
+            --noconfirm `
+            --clean `
+            --onefile `
+            --windowed `
+            --name Reliance-Inspector-v0.4.0-windows-x64 `
+            --add-data "$env:INSPECTOR_ROOT/public;public" `
+            --add-data "$env:INSPECTOR_ROOT/frozen;frozen" `
+            --add-data "$env:INSPECTOR_ROOT/records.py;." `
+            distribution/windows/portable_app.py
+
+      - name: Binary self-test
+        shell: pwsh
+        run: |
+          & '.\dist\Reliance-Inspector-v0.4.0-windows-x64.exe' --self-test
+          if ($LASTEXITCODE -ne 0) { throw "Portable self-test failed: $LASTEXITCODE" }
+
+      - name: Produce checksums and provenance
+        shell: pwsh
+        run: |
+          $exe = 'dist/Reliance-Inspector-v0.4.0-windows-x64.exe'
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  Reliance-Inspector-v0.4.0-windows-x64.exe" | Set-Content dist/SHA256SUMS.txt
+          $prov = [ordered]@{
+            artifact = 'Reliance Inspector v0.4.0 Windows Portable'
+            distribution = 'windows-x64-onefile'
+            sourceArchiveSha256 = '1fdcb8edb34b13cc263eca3b633de243a7c0a1bd4306ceba5259c30ce9aa567d'
+            softwareRecord = 'https://doi.org/10.5281/zenodo.22037607'
+            repositoryCommit = '${{ github.sha }}'
+            python = (python --version 2>&1 | Out-String).Trim()
+            pyinstaller = '6.22.0'
+            executableSha256 = $hash
+          }
+          $prov | ConvertTo-Json | Set-Content dist/BUILD-PROVENANCE.json
+          Copy-Item distribution/windows/README.md dist/WINDOWS-PORTABLE-README.md
+
+      - name: Upload candidate artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: reliance-inspector-v0.4.0-windows-x64-candidate
+          path: |
+            dist/Reliance-Inspector-v0.4.0-windows-x64.exe
+            dist/SHA256SUMS.txt
+            dist/BUILD-PROVENANCE.json
+            dist/WINDOWS-PORTABLE-README.md
+          if-no-files-found: error
