@@ -64,25 +64,25 @@ jobs:
             python portable_app.py --self-test
             if ($LASTEXITCODE -ne 0) { throw "Wrapper self-test failed: $LASTEXITCODE" }
             $parity = @'
-import contextlib, io, subprocess, sys
-from pathlib import Path
-import portable_app
-
-evidence = Path("evidence/final-e2e.zip")
-reference = subprocess.run(
-    [sys.executable, "frozen/verify_evidence.py", str(evidence)],
-    check=True,
-    capture_output=True,
-    text=True,
-).stdout
-captured = io.StringIO()
-with contextlib.redirect_stdout(captured):
-    portable_app.verifier.main(evidence)
-in_process = captured.getvalue()
-if in_process != reference:
-    raise SystemExit("in-process frozen verifier output differs from archived subprocess verifier")
-print("Frozen verifier invocation parity: PASS")
-'@
+          import contextlib, io, subprocess, sys
+          from pathlib import Path
+          import portable_app
+          
+          evidence = Path("evidence/final-e2e.zip")
+          reference = subprocess.run(
+              [sys.executable, "frozen/verify_evidence.py", str(evidence)],
+              check=True,
+              capture_output=True,
+              text=True,
+          ).stdout
+          captured = io.StringIO()
+          with contextlib.redirect_stdout(captured):
+              portable_app.verifier.main(evidence)
+          in_process = captured.getvalue()
+          if in_process != reference:
+              raise SystemExit("in-process frozen verifier output differs from archived subprocess verifier")
+          print("Frozen verifier invocation parity: PASS")
+          '@
             $parity | python -
             if ($LASTEXITCODE -ne 0) { throw "Verifier parity check failed: $LASTEXITCODE" }
           }
