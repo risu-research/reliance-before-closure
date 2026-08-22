@@ -110,8 +110,12 @@ jobs:
       - name: Binary self-test
         shell: pwsh
         run: |
-          & '.\dist\Reliance-Inspector-v0.4.0-windows-x64.exe' --self-test
-          if ($LASTEXITCODE -ne 0) { throw "Portable self-test failed: $LASTEXITCODE" }
+          $exe = '.\dist\Reliance-Inspector-v0.4.0-windows-x64.exe'
+          $process = Start-Process -FilePath $exe -ArgumentList '--self-test' -Wait -PassThru
+          if ($process.ExitCode -ne 0) {
+            throw "Portable self-test failed: $($process.ExitCode)"
+          }
+          Write-Host "Portable binary self-test: PASS (exit 0)"
 
       - name: Produce checksums and provenance
         shell: pwsh
